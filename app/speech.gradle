@@ -1,0 +1,48 @@
+// Keep large upstream artifacts out of Git. Store only verified files in the app's cache.
+def speechFiles = [
+    'assets/cn.zip': [
+        url: 'https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip',
+        sha256: '3af8b0e7e0f835ae9d414ce5df580237a3cfb08d586c9fbbb0f7ff29ad5b14ba'
+    ],
+    'libs/vosk.aar': [
+        url: 'https://repo.maven.apache.org/maven2/com/alphacephei/vosk-android/0.3.47/vosk-android-0.3.47.aar',
+        sha256: 'e3b82bb877753569f5e5f007807e4bc6165c34ba04e772d1df93552af0d27ffa'
+    ]
+]
+def cache = file('.speech')
+def offline = gradle.startParameter.offline
+def checksum = { File source ->
+    def hash = java.security.MessageDigest.getInstance('SHA-256')
+    source.eachByte(65536) { byte[] bytes, int count -> hash.update(bytes, 0, count) }
+    hash.digest().encodeHex().toString()
+}
+
+def speechTask = tasks.register('prepareSpeech') {
+    inputs.property('speechFiles', speechFiles.toString())
+    outputs.files(speechFiles.keySet().collect { new File(cache, it) })
+    doLast {
+        speechFiles.each { path, item ->
+            def target = new File(cache, path)
+            if (target.isFile() && checksum(target) == item.sha256) return
+            if (offline) throw new GradleException("Missing or invalid offline asset: ${target}. See README.md")
+            target.parentFile.mkdirs()
+            def temp = File.createTempFile('speech-', '.part', cache)
+            try {
+                logger.lifecycle("Downloading ${item.url}")
+                def connection = new URI(item.url).toURL().openConnection()
+                connection.connectTimeout = 30000
+                connection.readTimeout = 90000
+                connection.inputStream.withCloseable { input ->
+                    temp.withOutputStream { output -> input.transferTo(output) }
+                }
+                if (checksum(temp) != item.sha256)
+                    throw new GradleException("SHA-256 mismatch: ${path}")
+                java.nio.file.Files.move(temp.toPath(), target.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            } finally {
+                temp.delete()
+            }
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn(speechTask) }

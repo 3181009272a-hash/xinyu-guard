@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.application'
+}
+apply from: 'speech.gradle'
+android {
+    namespace = 'cn.xinyu.guard'
+    compileSdk = 36
+    sourceSets.main.assets.srcDir('.speech/assets')
+    buildFeatures { buildConfig = true }
+    defaultConfig {
+        def secret = providers.environmentVariable('DEEPSEEK_API_KEY').orElse(providers.gradleProperty('DEEPSEEK_API_KEY')).getOrElse('')
+        buildConfigField 'String', 'DEEPSEEK_KEY', groovy.json.JsonOutput.toJson(secret)
+        applicationId = 'cn.xinyu.guard'
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 6
+        versionName = '2.4'
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation files('.speech/libs/vosk.aar').builtBy('prepareSpeech')
+    implementation files('libs/jna.aar','libs/pngj-2.1.0.jar')
+    implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'
+}

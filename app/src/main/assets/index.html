@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>心语鉴</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="logo" viewBox="0 0 54 62">
+<path fill="currentColor" stroke="none" d="M27 0Q39 7 54 9V27Q54 50 27 62Q0 50 0 27V9Q15 7 27 0"/>
+<path fill="white" stroke="none" d="M27 46C23 42 9 33 9 25C9 15 21 11 27 20C33 11 45 15 45 25C45 33 31 42 27 46"/>
+<path d="M18 28h.1m8.9 0h.1m8.9 0h.1" stroke-width="4"/>
+</symbol>
+<symbol id="pic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.6"/><path d="m4 18 4-4 3 3 5-6 5 5"/></symbol>
+<symbol id="soundfile" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-7-7ZM13 2v7h7M8 14v2m2.7-5v8m2.6-6v4m2.7-3v2"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1Z"/></symbol>
+<symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 6.5v6l4 2"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7.4" r="4.3"/><path d="M4 21v-1a8 6 0 0 1 16 0v1Z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M10 4Q11 13 19 14Q11 15 10 23Q9 15 1 14Q9 13 10 4Z" fill="currentColor"/><path d="M19 2v6M16 5h6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="M13 4H5Q3 4 3 6v13q0 2 2 2h13q2 0 2-2v-7m-11 3 1-4 9-9 3 3-9 9Z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+</svg>
+<main>
+<header><div class="brand"><svg><use href="#logo"/></svg>心语鉴</div><span class="private"><svg><use href="#lock"/></svg><span id="storage">本机存储</span></span></header>
+<section id="start">
+<div class="hero">
+<div class="en">CONVERSATION GUARD</div>
+<h1>相亲对话风险评估</h1>
+<p>读懂对话里的信号，识别潜在风险。</p>
+<svg class="art" viewBox="0 0 128 115" aria-hidden="true">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#70bbff"/><stop offset=".65" stop-color="#2777ff"/><stop offset="1" stop-color="#0a50d3"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d7eaff"/></linearGradient>
+</defs>
+<g stroke="#b6d5ff" stroke-width="1" fill="none"><circle cx="68" cy="56" r="52" stroke-dasharray="3 5"/><circle cx="68" cy="56" r="43" opacity=".55"/></g>
+<g transform="rotate(-10 59 54)"><rect x="19" y="28" width="79" height="55" rx="14" fill="#98c7ff"/><path d="M35 24h48q15 0 15 15v25q0 15-15 15H51L33 91V79Q19 79 19 64V39q0-15 16-15Z" fill="url(#paper)" stroke="#aacffe" stroke-width="1.2"/><path d="M34 43h41M34 55h23" stroke="#83b6ff" stroke-width="5"/></g>
+<g transform="translate(59 39) rotate(10 28 30)"><path d="M27 3Q39 10 54 12V30Q54 53 27 65Q0 53 0 30V12Q15 10 27 3" fill="#164cca"/><path d="M27 0Q39 7 54 9V27Q54 50 27 62Q0 50 0 27V9Q15 7 27 0" fill="url(#g)" stroke="white" stroke-width="1.4"/><path d="M27 45C23 41 11 34 11 26C11 17 21 13 27 21C33 13 43 17 43 26C43 34 31 41 27 45" fill="white"/><path d="M20 28h.1m7 0h.1m7 0h.1" stroke="#397eff" stroke-width="3.5"/></g>
+<path d="M105 9q1 10 10 10-9 1-10 10-1-9-10-10 9 0 10-10M14 68q1 7 7 7-6 1-7 7-1-6-7-7 6 0 7-7" fill="#468aff"/>
+</svg>
+</div>
+<div class="cap en">CORE ANALYSIS</div>
+<div class="sources">
+<button id="select" class="panel source"><span class="ico"><svg><use href="#pic"/></svg></span><svg class="arr"><use href="#arrow"/></svg><strong>聊天截图</strong><small>多图与长图</small></button>
+<button id="speak" class="panel source"><span class="ico"><svg><use href="#mic"/></svg></span><svg class="arr"><use href="#arrow"/></svg><strong id="micTitle">语音输入</strong><small id="micText">实时转文字</small></button>
+<button id="audio" class="panel source"><span class="ico"><svg><use href="#soundfile"/></svg></span><svg class="arr"><use href="#arrow"/></svg><strong>导入音频</strong><small>文件转文字</small></button>
+</div>
+<div class="row transfer" id="transfer" hidden>
+<div><b role="status" id="progress"></b><small id="processHint"></small></div>
+<button id="cancelImport">取消</button>
+</div>
+<div class="panel editor">
+<div class="row"><span class="row title"><svg><use href="#edit"/></svg>对话内容</span><button class="sub" id="clear">清空</button></div>
+<div id="attached" hidden><div id="thumbs"></div><div class="row"><span id="count"></span><button id="extract">仅提取文字</button></div></div>
+<textarea id="txt" aria-label="对话内容" placeholder="粘贴聊天记录，或添加截图、语音…"></textarea>
+<div class="row below"><span id="guidance">可用「我：」「对方：」区分发言人</span><span id="size">0 字</span></div>
+</div>
+<button class="primary" id="go"><svg><use href="#spark"/></svg><span id="action">AI 解析</span></button>
+<div class="hint"><svg><use href="#lock"/></svg><span id="foot">确认后发送至 AI · 记录保存在本机</span></div>
+<div class="cap en">RISK RADAR</div>
+<div class="panel radar"><strong>重点关注</strong><p>身份疑点、言语矛盾、情感操控、隐私打探、财物索取、投资诱导、线下邀约、暴力威胁、越界骚扰和年龄疑点。</p></div>
+</section>
+<section id="past" hidden>
+<div class="en">HISTORY</div><div class="row"><h1>历史记录</h1><button class="sub" id="purge">全部删除</button></div>
+<p>仅在本机保留最近 50 份报告</p><div id="history"></div>
+</section>
+<section id="profile" hidden>
+<div class="en">MY PROFILE</div><h1>我的</h1>
+<div class="panel profile"><svg><use href="#logo"/></svg><div><strong>心语鉴</strong><p>版本 2.4 · AI 对话分析</p></div></div>
+<div class="cap en">PRIVACY</div>
+<div class="panel settings"><div class="row"><b>保存历史记录</b><input type="checkbox" role="switch" aria-label="保存历史记录" id="remember" checked></div>
+<p>关闭后不再保存新报告。已保存的报告可在「历史」中删除。</p>
+<hr><b>聊天截图</b><p>每次最多添加 5 张。选到长图时，手机会自动按顺序提取本批截图中的文字，成功后移除图片。请核对错字，补充说话人。普通截图可以直接发送给 AI，也可以选择「仅提取文字」。</p>
+<hr><b>录音与音频文件</b><p>点击「导入音频」可在手机上将普通话录音转成文字，支持 MP3、M4A、WAV 等，取决于手机解码能力。也可点「语音输入」，显示正在听后开始说话，再点一次结束，最长 60 秒。音频不上传，应用不保留录音副本。请核对文字后再发送。</p>
+<hr><b>数据与隐私</b><p>确认后，选中的图片和文字会发送给 AI，服务商可能留存数据。无需登录即可使用。历史保存对话文字及报告，不保存截图或录音。</p>
+<hr><b>使用说明</b><p>AI 可能误读聊天语境。报告只供参考，不能据此判断一个人的真实身份或动机。</p>
+<hr><b>开源组件</b><p>Vosk 0.3.47、vosk-model-small-cn-0.22、JNA 5.13.0、PNGJ 2.1.0（Apache 2.0）。</p></div>
+</section>
+<section id="report" hidden><button id="return"><svg><use href="#back"/></svg>返回</button><div class="en">ASSESSMENT</div><h1>分析报告</h1><p id="stamp"></p><div id="details"></div></section>
+</main>
+<nav>
+<button data-view="start" class="active"><svg><use href="#home"/></svg>首页</button>
+<button data-view="past"><svg><use href="#time"/></svg>历史</button>
+<button data-view="profile"><svg><use href="#user"/></svg>我的</button>
+</nav>
+<div id="toast" role="status" hidden></div>
+<div id="overlay" hidden><div class="panel confirm" role="dialog" aria-modal="true" aria-labelledby="ask"><h2 id="ask"></h2><p id="notice"></p><div class="row"><button id="no">取消</button><button id="yes">确定</button></div></div></div>
+</body></html>
