@@ -1,0 +1,57 @@
+name: Verify and transfer signed Android release
+on:
+  push:
+    branches: ['transfer-v2.4']
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 8
+    steps:
+      - name: Retrieve dependencies and verify original package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import concurrent.futures as cf, subprocess as sp, hashlib, io, zipfile, json, lzma, zlib, os
+          meta={"parts": [[3014656, "lib/arm64-v8a/libmlkit_google_ocr_pipeline.so", 11064544], [11040, "lib/arm64-v8a/libvosk.so", 8862928], [115504, "lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so", 6781940], [1036, "lib/armeabi-v7a/libvosk.so", 8279808], [567552, "lib/x86/libmlkit_google_ocr_pipeline.so", 11561048], [6056, "lib/x86/libvosk.so", 9670916], [126716, "lib/x86_64/libmlkit_google_ocr_pipeline.so", 11626128], [6512, "lib/x86_64/libvosk.so", 9678912], [10186, "assets/cn.zip", 43540544]], "sha": "4deb709ea159e96132cf93fb13475e386191c9a2af6f76ba24fa232714822d80", "data": "dbd39973082c716a08a6b8334d5fed6cd635133d83c9704dc61001eb0ad04bfe", "n": 5}
+          repo='repos/'+os.environ['GITHUB_REPOSITORY']
+          def gh(path,binary=False):
+              args=['gh','api',repo+path]
+              if binary: args+=['-H','Accept: application/octet-stream']
+              return sp.check_output(args)
+          def fetch(url):
+              return sp.check_output(['curl','--fail','--silent','--show-error','--location','--connect-timeout','10','--max-time','55','--retry','2',url])
+          def run(url,sha):
+              data=fetch(url)
+              if hashlib.sha256(data).hexdigest()!=sha: raise ValueError('Unexpected dependency '+url)
+              return data
+          with cf.ThreadPoolExecutor(9) as pool:
+              model=pool.submit(run,'https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip','3af8b0e7e0f835ae9d414ce5df580237a3cfb08d586c9fbbb0f7ff29ad5b14ba')
+              vosk=pool.submit(run,'https://repo.maven.apache.org/maven2/com/alphacephei/vosk-android/0.3.47/vosk-android-0.3.47.aar','e3b82bb877753569f5e5f007807e4bc6165c34ba04e772d1df93552af0d27ffa')
+              ocr=pool.submit(run,'https://dl.google.com/dl/android/maven2/com/google/mlkit/text-recognition-bundled-common/17.0.0/text-recognition-bundled-common-17.0.0.aar','fb1d4e26d69125659b6f5a94f03cce145544b0116807d04333335a9775636e05')
+              assets={a['name']:a['id'] for a in json.loads(gh('/releases/491437443/assets'))}
+              data=b''.join(pool.map(lambda i:gh('/releases/assets/'+str(assets['segment-%02d.bin'%i]),True),range(meta['n'])))
+              assert hashlib.sha256(data).hexdigest()==meta['data']
+              stream=io.BytesIO(lzma.decompress(data))
+              engine=zipfile.ZipFile(io.BytesIO(vosk.result()))
+              images=zipfile.ZipFile(io.BytesIO(ocr.result()))
+              with open('Xinyu-2.4-Android.apk','wb') as out:
+                  for length,path,size in meta['parts']:
+                      out.write(stream.read(length))
+                      if path=='assets/cn.zip':
+                          compressor=zlib.compressobj(6,zlib.DEFLATED,-15)
+                          payload=compressor.compress(model.result())+compressor.flush()
+                      else:
+                          dep=engine if 'libvosk' in path else images
+                          payload=dep.read('jni/'+path[4:])
+                      assert len(payload)==size,path
+                      out.write(payload)
+                  out.write(stream.read())
+          digest=hashlib.sha256(open('Xinyu-2.4-Android.apk','rb').read()).hexdigest()
+          assert digest==meta['sha'],digest
+          print('Verified original APK',digest)
+          PY
+          curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/vnd.android.package-archive" --data-binary @Xinyu-2.4-Android.apk "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/491434303/assets?name=Xinyu-2.4-Android.apk" | jq -e '.state == "uploaded"'
