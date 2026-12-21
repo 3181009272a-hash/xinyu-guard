@@ -1,5 +1,9 @@
 # 心语鉴 · Xinyu Guard
 
+**[下载心语鉴 2.4 安卓安装包（APK，约 122 MB）](https://github.com/3181009272a-hash/xinyu-guard/releases/download/v2.4/Xinyu-2.4-Android.apk)** · [查看版本说明与校验值](https://github.com/3181009272a-hash/xinyu-guard/releases/tag/v2.4)
+
+手机用户可直接下载安装。页面中的 Source code 压缩包供开发者使用。
+
 一款面向相亲聊天场景的 Android 应用。可以从聊天截图、现场录音或音频文件中提取对话，核对后再选择是否交给 AI 分析。报告列出需要留意的原文、判断依据和可供参考的回复。
 
 **版本 2.4** · Android 8.0 及以上 · 中文界面
