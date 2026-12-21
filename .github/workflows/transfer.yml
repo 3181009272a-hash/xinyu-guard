@@ -23,13 +23,26 @@ jobs:
               if binary: args+=['-H','Accept: application/octet-stream']
               return sp.check_output(args)
           def fetch(url):
-              return sp.check_output(['curl','--fail','--silent','--show-error','--location','--connect-timeout','10','--max-time','55','--retry','2',url])
+              return sp.check_output(['curl','--fail','--silent','--show-error','--location','--connect-timeout','10','--max-time','200',url])
           def run(url,sha):
               data=fetch(url)
               if hashlib.sha256(data).hexdigest()!=sha: raise ValueError('Unexpected dependency '+url)
               return data
+          def get_model():
+              import time
+              for _ in range(30):
+                  assets={a['name']:a['id'] for a in json.loads(gh('/releases/491437443/assets?per_page=80')) if a['state']=='uploaded'}
+                  if all('model-%02d.bin'%i in assets for i in range(15)):
+                      with cf.ThreadPoolExecutor(6) as workers:
+                          data=b''.join(workers.map(lambda i:gh('/releases/assets/'+str(assets['model-%02d.bin'%i]),True),range(15)))
+                          assert hashlib.sha256(data).hexdigest()=='61a320143edb514ae46d31e315e42702bcd659c42404e53722f04c261d52168f'
+                          return data
+                  time.sleep(3)
+              original=run('https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip','3af8b0e7e0f835ae9d414ce5df580237a3cfb08d586c9fbbb0f7ff29ad5b14ba')
+              compressor=zlib.compressobj(6,zlib.DEFLATED,-15)
+              return compressor.compress(original)+compressor.flush()
           with cf.ThreadPoolExecutor(9) as pool:
-              model=pool.submit(run,'https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip','3af8b0e7e0f835ae9d414ce5df580237a3cfb08d586c9fbbb0f7ff29ad5b14ba')
+              model=pool.submit(get_model)
               vosk=pool.submit(run,'https://repo.maven.apache.org/maven2/com/alphacephei/vosk-android/0.3.47/vosk-android-0.3.47.aar','e3b82bb877753569f5e5f007807e4bc6165c34ba04e772d1df93552af0d27ffa')
               ocr=pool.submit(run,'https://dl.google.com/dl/android/maven2/com/google/mlkit/text-recognition-bundled-common/17.0.0/text-recognition-bundled-common-17.0.0.aar','fb1d4e26d69125659b6f5a94f03cce145544b0116807d04333335a9775636e05')
               assets={a['name']:a['id'] for a in json.loads(gh('/releases/491437443/assets'))}
@@ -43,7 +56,7 @@ jobs:
                       out.write(stream.read(length))
                       if path=='assets/cn.zip':
                           compressor=zlib.compressobj(6,zlib.DEFLATED,-15)
-                          payload=compressor.compress(model.result())+compressor.flush()
+                          payload=model.result()
                       else:
                           dep=engine if 'libvosk' in path else images
                           payload=dep.read('jni/'+path[4:])
@@ -55,3 +68,4 @@ jobs:
           print('Verified original APK',digest)
           PY
           curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/vnd.android.package-archive" --data-binary @Xinyu-2.4-Android.apk "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/491434303/assets?name=Xinyu-2.4-Android.apk" | jq -e '.state == "uploaded"'
+
